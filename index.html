@@ -24,10 +24,13 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 
 /* ---------- kid view ---------- */
 #kid{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--tc,var(--off));color:#fff;transition:background .3s}
-.kTop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px clamp(16px,3vw,32px);font-weight:900;font-size:clamp(17px,2.4vw,22px)}
+.kTop{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:14px clamp(16px,3vw,32px);font-weight:900;font-size:clamp(17px,2.4vw,22px)}
 .simBar{background:#14202e;color:#ffc93c;text-align:center;font-weight:900;padding:6px 12px;font-size:15px}
 .simBar button{background:#ffc93c;color:#1b1400;min-height:32px;padding:0 12px;margin-left:10px;font-size:14px}
-.kTop .clock{font-variant-numeric:tabular-nums;background:rgba(0,0,0,.18);border-radius:999px;padding:4px 14px}
+.hdR{display:flex;align-items:center;gap:12px;margin-left:auto}
+header.hd a{min-width:240px;margin-left:auto}
+@media(max-width:600px){header.hd a{min-width:230px;padding:0 12px}.hd .clock{font-size:16px;padding:4px 10px}}
+.hd .clock{font-size:clamp(17px,2.4vw,22px);font-weight:900;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.18);border-radius:999px;padding:4px 14px}
 .kMid{display:grid;place-items:center;text-align:center;padding:8px 16px 16px;gap:clamp(10px,2vh,20px);align-content:center}
 .kLbl{font-size:clamp(22px,3.6vw,34px);font-weight:900;line-height:1.15}
 .kIcon{width:clamp(120px,26vh,220px);height:clamp(120px,26vh,220px);background:#fff;border-radius:36px;display:grid;place-items:center;color:var(--tc,var(--off));box-shadow:0 8px 0 rgba(0,0,0,.15)}
@@ -43,21 +46,21 @@ a.bigGo{font-size:clamp(34px,6vw,60px);font-weight:900;min-height:clamp(96px,14v
 .kBot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px clamp(16px,3vw,32px) 60px;font-size:15px;font-weight:800}
 .kBot a{color:#fff;opacity:.85}
 .kAuto{display:grid;grid-auto-rows:1fr;gap:8px}
-.kBot{align-items:flex-end}
+.kBot{align-items:flex-end;justify-content:flex-end}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;background:rgba(0,0,0,.2);border-radius:999px;padding:6px 14px;font-weight:800}
 .chip i{width:10px;height:10px;border-radius:50%;background:#7ee08a;flex:none}
 .chip i.off{background:rgba(255,255,255,.45)}
 .chip i.red{background:#ff4b4b;box-shadow:0 0 0 3px rgba(255,75,75,.35)}
 
 /* ---------- parent view ---------- */
-#par header{background:var(--z);color:#fff;padding:18px 0}
-#par header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
-#par header h1{font-size:clamp(22px,3vw,30px);font-weight:900}
-#par header a{background:#fff;color:var(--z)}
+header.hd{background:var(--z);color:#fff;padding:18px 0}
+header.hd .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+header.hd h1{font-size:clamp(22px,3vw,30px);font-weight:900}
+header.hd a{background:#fff;color:var(--z)}
 #par main{padding:20px 0 40px}
 .pTop{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 6px 12px -8px rgba(0,0,0,.25)}
 .pTop .ptabs{padding-bottom:12px}
-@media(max-width:600px){#par header{padding:10px 0}#par header h1{font-size:19px}.pTop .ptabs{padding-top:10px;padding-bottom:10px}}
+@media(max-width:600px){header.hd{padding:10px 0}header.hd h1{font-size:19px}.pTop .ptabs{padding-top:10px;padding-bottom:10px}}
 .ptabs{display:flex;gap:8px;overflow-x:auto;padding-top:18px;padding-bottom:4px}
 .ptabs button{background:var(--card);color:var(--ink);flex:none;font-size:17px;min-height:48px;padding:0 20px}
 .ptabs button[aria-selected=true]{background:var(--z);color:#fff}
@@ -115,7 +118,7 @@ select,.box input[type=text]{font:inherit;font-size:16px;font-weight:700;border-
 
 <section id="kid" aria-live="polite">
  <div class="simBar" id="simBar" hidden>Тестов режим: <span id="simTxt"></span><button type="button" id="simOff2">Спри теста</button></div>
- <div class="kTop"><span>1а клас · 145 ОУ</span><span class="clock" id="clock">--:--:--</span></div>
+ <header class="hd"><div class="wrap"><h1>Програма на 1а клас, 145 ОУ</h1><span class="hdR"><span class="clock" id="clock">--:--:--</span><a class="btn" href="#roditeli">За родители</a></span></div></header>
  <div class="kMid">
   <div class="kLbl" id="kLbl"></div>
   <div class="kIcon" id="kIcon" aria-hidden="true"></div>
@@ -124,12 +127,12 @@ select,.box input[type=text]{font:inherit;font-size:16px;font-weight:700;border-
   <a class="btn bigGo" id="kGo" href="#" target="_blank" rel="noopener">ВЛЕЗ</a>
   <div class="bigWait" id="kWait"></div>
  </div>
- <div class="kBot"><a href="#roditeli">За родители</a><span class="kAuto" id="kAuto"></span></div>
+ <div class="kBot"><span class="kAuto" id="kAuto"></span></div>
 </section>
 
 <section id="par" hidden>
  <div class="pTop">
- <header><div class="wrap"><h1>Програма на 1а клас, 145 ОУ</h1><a class="btn" href="#">Към екрана на детето</a></div></header>
+ <header class="hd"><div class="wrap"><h1>Програма на 1а клас, 145 ОУ</h1><a class="btn" href="#">Към екрана на детето</a></div></header>
  <nav class="wrap ptabs" id="ptabs" role="tablist" aria-label="Раздели">
   <button type="button" role="tab" data-pt="prog" aria-selected="true">Програма</button>
   <button type="button" role="tab" data-pt="auto" aria-selected="false">Настройки</button>
