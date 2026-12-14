@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Програма на 1а клас, 145 ОУ</title>
+<meta name="claude:search" content="Учебна програма за онлайн обучение на първи клас с много прост начален екран за детето: голяма картинка на следващия час, отброяване и един голям бутон за влизане в Zoom. За родителите има седмичен календар, Zoom кодове и автоматично присъединяване към срещата, плюс тестов режим за симулиране на ден и час. Прилича на училищно разписание с обратно броене.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10141c);--ink:light-dark(#14202e,#eef2f7);--mut:light-dark(#5b6878,#9aa7b6);
+--line:light-dark(#e3e8ee,#263040);--card:light-dark(#f3f6fa,#182030);
+--acc:#ffc93c;--accInk:#1b1400;
+--k:#2f8a55;--y:#d06a14;--d:#c8372d;--z:#4252b8;--off:light-dark(#8a96a6,#4a5568)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button,a.btn{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:4px solid var(--acc);outline-offset:3px}
+.go{background:var(--acc);color:var(--accInk)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+
+/* ---------- kid view ---------- */
+#kid{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--tc,var(--off));color:#fff;transition:background .3s}
+.kTop{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px clamp(16px,3vw,32px);font-weight:900;font-size:clamp(17px,2.4vw,22px)}
+.simBar{background:#14202e;color:#ffc93c;text-align:center;font-weight:900;padding:6px 12px;font-size:15px}
+.simBar button{background:#ffc93c;color:#1b1400;min-height:32px;padding:0 12px;margin-left:10px;font-size:14px}
+.kTop .clock{font-variant-numeric:tabular-nums;background:rgba(0,0,0,.18);border-radius:999px;padding:4px 14px}
+.kMid{display:grid;place-items:center;text-align:center;padding:8px 16px 16px;gap:clamp(10px,2vh,20px);align-content:center}
+.kLbl{font-size:clamp(22px,3.6vw,34px);font-weight:900;line-height:1.15}
+.kIcon{width:clamp(120px,26vh,220px);height:clamp(120px,26vh,220px);background:#fff;border-radius:36px;display:grid;place-items:center;color:var(--tc,var(--off));box-shadow:0 8px 0 rgba(0,0,0,.15)}
+.kIcon svg{width:66%;height:66%}
+.kSub{font-size:clamp(30px,5.6vw,56px);font-weight:900;line-height:1.05}
+.kTeach{font-size:clamp(18px,2.6vw,24px);font-weight:800;opacity:.92}
+.kWhen{font-size:clamp(26px,4.4vw,44px);font-weight:900;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.2);border-radius:24px;padding:8px 26px;line-height:1.2}
+a.bigGo{font-size:clamp(34px,6vw,60px);font-weight:900;min-height:clamp(96px,14vh,130px);width:min(560px,92vw);border-radius:32px;background:var(--acc);color:var(--accInk);box-shadow:0 10px 0 #c99500;letter-spacing:.02em}
+.bigGo:active{transform:translateY(6px);box-shadow:0 4px 0 #c99500}
+.bigGo.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.bigWait{font-size:clamp(22px,3.6vw,34px);font-weight:900;min-height:96px;width:min(560px,92vw);border-radius:32px;background:rgba(255,255,255,.2);display:grid;place-items:center;padding:12px}
+.kBot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px clamp(16px,3vw,32px) 60px;font-size:15px;font-weight:800}
+.kBot a{color:#fff;opacity:.85}
+.kAuto{display:grid;grid-auto-rows:1fr;gap:8px}
+.kBot{align-items:flex-end}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;background:rgba(0,0,0,.2);border-radius:999px;padding:6px 14px;font-weight:800}
+.chip i{width:10px;height:10px;border-radius:50%;background:#7ee08a;flex:none}
+.chip i.off{background:rgba(255,255,255,.45)}
+.chip i.red{background:#ff4b4b;box-shadow:0 0 0 3px rgba(255,75,75,.35)}
+
+/* ---------- parent view ---------- */
+#par header{background:var(--z);color:#fff;padding:18px 0}
+#par header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+#par header h1{font-size:clamp(22px,3vw,30px);font-weight:900}
+#par header a{background:#fff;color:var(--z)}
+#par main{padding:20px 0 40px}
+.pTop{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 6px 12px -8px rgba(0,0,0,.25)}
+.pTop .ptabs{padding-bottom:12px}
+@media(max-width:600px){#par header{padding:10px 0}#par header h1{font-size:19px}.pTop .ptabs{padding-top:10px;padding-bottom:10px}}
+.ptabs{display:flex;gap:8px;overflow-x:auto;padding-top:18px;padding-bottom:4px}
+.ptabs button{background:var(--card);color:var(--ink);flex:none;font-size:17px;min-height:48px;padding:0 20px}
+.ptabs button[aria-selected=true]{background:var(--z);color:#fff}
+.pt{display:grid;gap:34px}
+.rad{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:17px}
+.rad input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--z);flex:none}
+.rad small{color:var(--mut);font-weight:700}
+
+
+h2{font-size:clamp(22px,3vw,28px);font-weight:900;margin-bottom:12px}
+.box{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:14px;max-width:720px}
+.sw{display:flex;align-items:center;gap:12px;font-weight:800;cursor:pointer}
+.sw input{appearance:none;width:56px;height:32px;border-radius:999px;background:var(--off);position:relative;margin:0;cursor:pointer;flex:none}
+.sw input::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw input:checked{background:var(--k)}.sw input:checked::after{left:28px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,.box input[type=text]{font:inherit;font-size:16px;font-weight:700;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;padding:0 10px}
+.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.hint{font-size:14px;color:var(--mut)}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+.tabs button{background:var(--card);color:var(--ink);flex:none;font-size:16px}
+.tabs button small{font-weight:700;opacity:.75;margin-left:4px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.day{display:grid;gap:6px;max-width:900px;position:relative}
+.day.today{padding-left:26px}
+.rail{position:absolute;left:6px;top:0;bottom:0;width:8px;border-radius:999px;background:var(--line);pointer-events:none}
+.rail i{position:absolute;left:0;top:0;width:100%;border-radius:999px;background:var(--z);transition:height .5s linear}
+.rail b{position:absolute;left:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--z);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--z);transition:top .5s linear}
+.c{background:var(--card);border-radius:12px;padding:10px 14px;border-left:6px solid var(--t);display:grid;grid-template-columns:110px minmax(0,1fr) auto auto;gap:4px 16px;align-items:center}
+.c.empty{border-left-color:var(--line);color:var(--mut);font-style:italic}
+.c.on{outline:3px solid var(--acc)}
+.c.past{--t:var(--off);filter:grayscale(1);opacity:.55}
+.c.past h3::after{content:" · минал";font-weight:700;font-size:13px;color:var(--mut)}
+.c .tm{font-weight:800;font-size:15px}
+.c .tm small{display:block;color:var(--mut);font-weight:700;font-size:14px}
+.c h3{font-size:17px;font-weight:800;line-height:1.2}
+.c .t{color:var(--t);font-weight:800;font-size:14px}
+.c .ids{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums;text-align:right}
+.c a.btn{min-height:40px;padding:0 16px}
+.brk{font-size:13px;color:var(--mut);padding:2px 14px;border-left:6px solid transparent}
+@media(max-width:600px){.c{grid-template-columns:minmax(0,1fr) auto}.c .tm{grid-column:1/-1}.c .ids{text-align:left}}
+.teach{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.tc{background:var(--card);border-radius:16px;padding:16px;border-top:6px solid var(--t);display:grid;gap:8px}
+.tc h3{font-size:18px;font-weight:900}
+.tc p{color:var(--mut);font-size:14px}
+.tc .kv{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tc .kv b{font-size:20px;font-variant-numeric:tabular-nums}
+.tc .kv button{background:var(--bg);color:var(--ink);border:1px solid var(--line);min-height:36px;font-size:14px}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#14202e;color:#fff;padding:8px 16px;border-radius:999px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+#toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<section id="kid" aria-live="polite">
+ <div class="simBar" id="simBar" hidden>Тестов режим: <span id="simTxt"></span><button type="button" id="simOff2">Спри теста</button></div>
+ <div class="kTop"><span>1а клас · 145 ОУ</span><span class="clock" id="clock">--:--:--</span></div>
+ <div class="kMid">
+  <div class="kLbl" id="kLbl"></div>
+  <div class="kIcon" id="kIcon" aria-hidden="true"></div>
+  <div><div class="kSub" id="kSub"></div><div class="kTeach" id="kTeach"></div></div>
+  <div class="kWhen" id="kWhen"></div>
+  <a class="btn bigGo" id="kGo" href="#" target="_blank" rel="noopener">ВЛЕЗ</a>
+  <div class="bigWait" id="kWait"></div>
+ </div>
+ <div class="kBot"><a href="#roditeli">За родители</a><span class="kAuto" id="kAuto"></span></div>
+</section>
+
+<section id="par" hidden>
+ <div class="pTop">
+ <header><div class="wrap"><h1>Програма на 1а клас, 145 ОУ</h1><a class="btn" href="#">Към екрана на детето</a></div></header>
+ <nav class="wrap ptabs" id="ptabs" role="tablist" aria-label="Раздели">
+  <button type="button" role="tab" data-pt="prog" aria-selected="true">Програма</button>
+  <button type="button" role="tab" data-pt="auto" aria-selected="false">Настройки</button>
+  <button type="button" role="tab" data-pt="test" aria-selected="false">Тест</button>
+ </nav>
+ </div>
+ <main class="wrap">
+  <div class="pt" data-pane="prog">
+  <section>
+   <h2>Седмично разписание</h2>
+   <div class="tabs" id="tabs" role="tablist"></div>
+   <div class="day" id="mob" role="tabpanel"></div>
+   <p class="hint" style="margin-top:10px">ИУЧ = избираеми учебни часове. Немският (11:45–12:55) и следобедните часове при Златанова са едни и същи всеки ден.</p>
+  </section>
+  <section>
+   <h2>Учители и Zoom кодове</h2>
+   <div class="teach" id="teach"></div>
+  </section>
+  </div>
+  <div class="pt" data-pane="auto" hidden>
+  <section>
+   <h2>Дете</h2>
+   <div class="box">
+    <div class="row"><label for="uname"><b>Име в Zoom</b></label><input type="text" id="uname" placeholder="Име и фамилия на детето" style="width:min(320px,100%)"></div>
+   </div>
+  </section>
+  <section>
+   <h2>Група по немски език</h2>
+   <div class="box">
+    <label class="rad"><input type="radio" name="deg" value="n"> <span><b>Наташа</b><br><small>Zoom ID 316 230 3465 · Парола 567642</small></span></label>
+    <label class="rad"><input type="radio" name="deg" value="v"> <span><b>Васи</b><br><small>Zoom ID 923 6554 8528 · Парола 4qNMRc</small></span></label>
+   </div>
+  </section>
+  <section>
+   <h2>Автоматично влизане</h2>
+   <div class="box">
+    <label class="sw"><input type="checkbox" id="autoOn"> Влизай сам в часа</label>
+    <div class="row"><span>Отвори срещата</span>
+     <select id="lead"><option value="0">точно в началото</option><option value="1">1 мин преди</option><option value="2">2 мин преди</option><option value="5">5 мин преди</option></select></div>
+    <div class="row"><button type="button" class="go" id="test">Пробвай влизане сега</button></div>
+    <p class="hint">Бутонът „ВЛЕЗ“ отваря приложението Zoom с вече попълнени номер на срещата, парола и име, затова Zoom не пита за парола. Трябва приложението Zoom да е инсталирано. Автоматичното влизане работи, докато тази страница е отворена. Ако браузърът го спре, на екрана на детето светва големият бутон „ВЛЕЗ“.</p>
+   </div>
+  </section>
+  </div>
+  <div class="pt" data-pane="test" hidden>
+  <section>
+   <h2>Тест: симулирай ден и час</h2>
+   <div class="box">
+    <div class="row">
+     <select id="simDay" aria-label="Ден"><option value="0">Понеделник</option><option value="1">Вторник</option><option value="2">Сряда</option><option value="3">Четвъртък</option><option value="4">Петък</option><option value="5">Събота</option><option value="6">Неделя</option></select>
+     <input type="time" id="simTime" value="08:55" aria-label="Час" style="font:inherit;font-size:16px;font-weight:700;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;padding:0 10px">
+     <button type="button" class="go" id="simOn">Симулирай и покажи екрана на детето</button>
+     <button type="button" class="ghost" id="simOff">Спри теста</button>
+    </div>
+    <div class="row"><span>Бързо:</span><button type="button" class="ghost" data-sim="-6">6 мин преди час</button><button type="button" class="ghost" data-sim="-1">1 мин преди час</button><button type="button" class="ghost" data-sim="1">в час</button></div>
+    <p class="hint">Часовникът тръгва от избрания момент и върви нормално. В тестов режим автоматичното влизане също се задейства и отваря Zoom, така че можете да проверите и него. Тестът не се запазва: при презареждане страницата се връща към истинското време.</p>
+   </div>
+  </section>
+  </div>
+ </main>
+</section>
+<div id="toast"></div>
+
+<script>
+{
+const T={
+ k:{n:'Кристина Константинова',s:'г-жа Константинова',id:'5708337373',pw:'7373',v:'--k',note:'Часове 1–5 (преди обяд)'},
+ y:{n:'Георги Йоцов',s:'г-н Йоцов',id:'9528570572',pw:'0572',v:'--y',note:'ФВС (ср 2 ч., пт 5 ч.) и Игри (вт 5 ч.)'},
+ d:{n:'Немски език',s:'Немски език',id:'3162303465',pw:'567642',v:'--d',note:'Всеки ден 11:45–12:55'},/* filled from the German group setting */
+ z:{n:'Йорданка Златанова',s:'г-жа Златанова',id:'7979089612',pw:'9612',v:'--z',note:'Всеки ден след обяд: ООФА, самоподготовка, ЗИ'}};
+/* simple drawn icons, 64x64, stroke = currentColor */
+const P='fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
+const I={
+ book:`<path ${P} d="M8 14c8-4 16-4 24 2v38c-8-6-16-6-24-2zM56 14c-8-4-16-4-24 2v38c8-6 16-6 24-2z"/>`,
+ math:`<text x="32" y="44" text-anchor="middle" font-size="30" font-weight="900" font-family="Nunito,sans-serif" fill="currentColor">123</text>`,
+ ball:`<circle ${P} cx="32" cy="32" r="22"/><path ${P} d="M32 10v44M10 32h44M17 16c10 10 10 22 0 32M47 16c-10 10-10 22 0 32"/>`,
+ paint:`<path ${P} d="M32 8C18 8 8 18 8 30c0 10 8 14 14 12 5-2 8 2 7 7-1 6 3 8 8 7 13-3 19-13 19-24C56 18 46 8 32 8z"/><circle cx="22" cy="24" r="4" fill="currentColor"/><circle cx="34" cy="18" r="4" fill="currentColor"/><circle cx="45" cy="27" r="4" fill="currentColor"/>`,
+ music:`<path ${P} d="M24 46V14l26-6v32"/><circle ${P} cx="18" cy="46" r="7"/><circle ${P} cx="44" cy="40" r="7"/>`,
+ tools:`<path ${P} d="M14 50l22-22M36 28c-3-8 3-16 12-15l-6 7 3 5 5 2 6-6c1 9-7 15-15 12"/><path ${P} d="M10 14l10 10"/>`,
+ home:`<path ${P} d="M8 30L32 10l24 20M14 26v28h36V26M27 54V40h10v14"/>`,
+ talk:`<path ${P} d="M10 14h44v28H30l-12 10V42h-8z"/><text x="32" y="35" text-anchor="middle" font-size="15" font-weight="900" font-family="Nunito,sans-serif" fill="currentColor">Hallo</text>`,
+ pencil:`<path ${P} d="M44 8l12 12L22 54H10V42zM38 14l12 12"/>`,
+ star:`<path ${P} d="M32 8l7 15 17 2-12 12 3 17-15-8-15 8 3-17L8 25l17-2z"/>`,
+ smile:`<circle ${P} cx="32" cy="32" r="24"/><circle cx="24" cy="27" r="3.5" fill="currentColor"/><circle cx="40" cy="27" r="3.5" fill="currentColor"/><path ${P} d="M22 39c5 6 15 6 20 0"/>`,
+ run:`<circle cx="38" cy="11" r="5" fill="currentColor"/><path ${P} d="M24 26l10-6 8 8 8 2M34 20l-4 16 10 8-2 12M30 36l-10 8-8-2"/>`,
+ moon:`<path ${P} d="M44 10a22 22 0 1 0 10 32A18 18 0 0 1 44 10z"/>`};
+const svg=k=>`<svg viewBox="0 0 64 64">${I[k]||I.star}</svg>`;
+const BEL=['Български език и литература','k','book'],M=['Математика','k','math'];
+const all=x=>[x,x,x,x,x];
+const S=[
+ {n:'1 час',a:'08:00',b:'08:20',d:[['Час на класа','k','smile'],BEL,M,['Математика (ИУЧ)','k','math'],M]},
+ {br:'междучасие 35 мин',a:'08:20',b:'08:55'},
+ {n:'2 час',a:'08:55',b:'09:15',d:[BEL,BEL,['Физическо възпитание и спорт','y','ball'],['Математика (ИУЧ)','k','math'],BEL]},
+ {br:'междучасие 25 мин',a:'09:15',b:'09:40'},
+ {n:'3 час',a:'09:40',b:'10:00',d:[BEL,M,BEL,['Български език и литература (ИУЧ)','k','book'],BEL]},
+ {br:'междучасие 25 мин',a:'10:00',b:'10:25'},
+ {n:'4 час',a:'10:25',b:'10:45',d:[M,['Технологии и предприемачество','k','tools'],['Родинознание','k','home'],['Изобразително изкуство','k','paint'],['Музика / ООП','k','music']]},
+ {br:'междучасие 25 мин',a:'10:45',b:'11:10'},
+ {n:'5 час',a:'11:10',b:'11:30',d:[['Музика','k','music'],['Игри','y','ball'],null,['Изобразително изкуство','k','paint'],['Физическо възпитание и спорт','y','ball']]},
+ {br:'почивка 15 мин',a:'11:30',b:'11:45'},
+ {n:'Немски',a:'11:45',b:'12:55',d:all(['Немски език','d','talk'])},
+ {br:'обяд',a:'12:55',b:'13:10'},
+ {n:'ЦДО 1',a:'13:10',b:'13:30',d:all(['Отдих и физ. активност (ООФА)','z','run'])},
+ {n:'ЦДО 2',a:'13:30',b:'13:50',d:all(['Отдих и физ. активност (ООФА)','z','run'])},
+ {br:'почивка 20 мин',a:'13:50',b:'14:10'},
+ {n:'ЦДО 3',a:'14:10',b:'14:30',d:all(['Самоподготовка','z','pencil'])},
+ {br:'почивка 10 мин',a:'14:30',b:'14:40'},
+ {n:'ЦДО 4',a:'14:40',b:'15:00',d:all(['Самоподготовка','z','pencil'])},
+ {br:'почивка 20 мин',a:'15:00',b:'15:20'},
+ {n:'ЦДО 5',a:'15:20',b:'15:40',d:all(['Занимания по интереси','z','star'])},
+ {br:'почивка 20 мин',a:'15:40',b:'16:00'},
+ {n:'ЦДО 6',a:'16:00',b:'16:20',d:all(['Занимания по интереси','z','star'])}];
+const DAYS=['Понеделник','Вторник','Сряда','Четвъртък','Петък'];
+const DAYS_IN=['в понеделник','във вторник','в сряда','в четвъртък','в петък'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtId=id=>id.length===11?id.replace(/(\d{3})(\d{4})(\d{4})/,'$1 $2 $3'):id.replace(/(\d{3})(\d{3})(\d{4})/,'$1 $2 $3');
+const mins=t=>{const[h,m]=t.split(':');return +h*60+ +m};
+const store={get(k,d){try{const v=localStorage.getItem('zk_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('zk_'+k,JSON.stringify(v))}catch(e){}}};
+const DEFNAME='';
+const uname=()=>($('uname').value.trim()||DEFNAME);
+const MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* Zoom's own app link: meeting number, passcode and name are filled in, so no passcode prompt */
+const joinUrl=t=>!t.id?'#':(MOB?'zoomus':'zoommtg')+'://zoom.us/join?action=join&confno='+t.id+'&pwd='+encodeURIComponent(t.pw)+(uname()?'&uname='+encodeURIComponent(uname()):'');
+let toastT;
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),1800)}
+function copy(txt){try{navigator.clipboard.writeText(txt).then(()=>toast('Копирано'),()=>toast(txt))}catch(e){toast(txt)}}
+
+const L=[];
+S.forEach((s,si)=>{if(s.d)s.d.forEach((x,di)=>{if(x)L.push({di,si,slot:s,sub:x[0],tk:x[1],ic:x[2],t:T[x[1]],a:mins(s.a),b:mins(s.b)})})});
+const getL=(di,si)=>L.find(l=>l.di===di&&l.si===si);
+const dayIdx=d=>{const w=d.getDay();return w>=1&&w<=5?w-1:-1};
+function findState(now){
+ let cur=null,next=null;
+ for(let k=0;k<8&&!next;k++){
+  const d=new Date(now);d.setDate(d.getDate()+k);d.setHours(0,0,0,0);
+  const di=dayIdx(d);if(di<0)continue;
+  for(const l of L.filter(l=>l.di===di)){
+   const st=new Date(d);st.setMinutes(l.a);const en=new Date(d);en.setMinutes(l.b);
+   if(k===0&&st<=now&&now<en)cur={...l,st,en};
+   if(st>now&&!next)next={...l,st,en};
+  }
+ }
+ return{cur,next};
+}
+function sameRoomBefore(l){const prev=L.filter(x=>x.di===l.di&&x.b<=l.a).sort((p,q)=>q.b-p.b)[0];return prev&&prev.t.id===l.t.id&&l.a-prev.b<5}
+
+/* ---------- views ---------- */
+let kAutoKey='',wantTab=null,wantFocus=null;
+function route(){const p=location.hash==='#roditeli';$('kid').hidden=p;$('par').hidden=!p;if(p){const t=wantTab||'prog';wantTab=null;ptab(t);window.scrollTo(0,0);const f=wantFocus;wantFocus=null;if(f)setTimeout(()=>{$(f).scrollIntoView({block:'center'});$(f).focus()},50)}}
+
+addEventListener('hashchange',route);
+
+/* ---------- parent view ---------- */
+function cell(l,s){
+ const tm=`<div class="tm">${esc(s.n)}<small>${s.a}–${s.b}</small></div>`;
+ if(!l)return `<div class="c empty" data-a="${s.a}" data-b="${s.b}">${tm}<div>няма час</div></div>`;
+ return `<div class="c" style="--t:var(${l.t.v})" data-k="${l.di}-${l.si}" data-a="${s.a}" data-b="${s.b}">${tm}<div><h3>${esc(l.sub)}</h3><div class="t">${esc(l.t.s)}</div></div><div class="ids">ID ${l.t.id?fmtId(l.t.id):'— (липсва)'}<br>Парола ${esc(l.t.pw)}</div><a class="btn go" data-join="${l.tk}" href="#" target="_blank" rel="noopener">Влез</a></div>`}
+let simOff=0;const NOW=()=>new Date(Date.now()+simOff);
+let mobDay=Math.max(0,dayIdx(NOW()));
+function renderMob(){
+ const td=dayIdx(NOW());
+ $('tabs').innerHTML=DAYS.map((d,i)=>`<button type="button" role="tab" aria-selected="${i===mobDay}" data-d="${i}">${d}${i===td?'<small>днес</small>':''}</button>`).join('');
+ $('mob').innerHTML=S.map((s,si)=>s.br?`<div class="brk" data-a="${s.a}" data-b="${s.b}">${s.a}–${s.b} · ${esc(s.br)}</div>`:cell(getL(mobDay,si),s)).join('')+'<div class="rail" id="nowLine" hidden><i></i><b></b></div>';
+ links();placeNow(NOW());
+}
+/* red "now" line over today's list + day progress bar */
+function placeNow(now){
+ const line=$('nowLine');if(!line)return;
+ const on=mobDay===dayIdx(now);line.hidden=!on;$('mob').classList.toggle('today',on);if(!on)return;
+ const rows=[...$('mob').querySelectorAll('[data-a]')],m=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+ const first=rows[0],last=rows[rows.length-1],A=mins(first.dataset.a),B=mins(last.dataset.b);
+ let top;
+ if(m<A)top=first.offsetTop-4;else if(m>=B)top=last.offsetTop+last.offsetHeight+3;
+ else{const r=rows.find(x=>mins(x.dataset.a)<=m&&m<mins(x.dataset.b))||last;
+  top=r.offsetTop+(m-mins(r.dataset.a))/(mins(r.dataset.b)-mins(r.dataset.a))*r.offsetHeight}
+ top=Math.max(0,Math.min(top,$('mob').clientHeight));
+ line.querySelector('i').style.height=top+'px';line.querySelector('b').style.top=top+'px';
+}
+new ResizeObserver(()=>placeNow(NOW())).observe($('mob'));
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mobDay=+b.dataset.d;renderMob()});
+function renderTeach(){$('teach').innerHTML=Object.entries(T).map(([k,t])=>`<div class="tc" style="--t:var(${t.v})"><h3>${esc(t.n)}</h3><p>${esc(t.note)}</p>
+<div class="kv"><span>Zoom ID</span><b>${t.id?fmtId(t.id):'—'}</b><button type="button" data-c="${t.id}">Копирай</button></div>
+<div class="kv"><span>Парола</span><b>${esc(t.pw)}</b><button type="button" data-c="${esc(t.pw)}">Копирай</button></div>
+<a class="btn go" data-join="${k}" href="#" target="_blank" rel="noopener">Влез в Zoom</a></div>`).join('')}
+const DE={n:{s:'Наташа',n:'Немски език – Наташа',id:'3162303465',pw:'567642'},v:{s:'Васи',n:'Немски език – Васи',id:'92365548528',pw:'4qNMRc'}};
+let deg=store.get('deg','n');
+function applyDe(){
+ Object.assign(T.d,DE[deg]||DE.n);
+ document.querySelectorAll('input[name=deg]').forEach(i=>i.checked=i.value===deg);
+}
+function deChanged(){applyDe();renderMob();renderTeach();links();kidLesson=null;tick()}
+document.querySelectorAll('input[name=deg]').forEach(i=>i.addEventListener('change',()=>{deg=i.value;store.set('deg',deg);deChanged()}));
+function links(){document.querySelectorAll('a[data-join]').forEach(a=>a.href=joinUrl(T[a.dataset.join]))}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c)copy(c.dataset.c)});
+
+const autoEl=$('autoOn'),leadEl=$('lead');
+autoEl.checked=store.get('auto',true);leadEl.value=String(store.get('lead',2));
+$('uname').value=store.get('name3',DEFNAME);
+$('uname').addEventListener('input',()=>{store.set('name3',$('uname').value);links();kidLesson=null;tick()});
+let actx;
+function unlock(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
+function beep(){if(!actx)return;try{[0,.35,.7].forEach(o=>{const g=actx.createGain(),os=actx.createOscillator();os.frequency.value=880;os.connect(g);g.connect(actx.destination);const t=actx.currentTime+o;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.3);os.start(t);os.stop(t+.32)})}catch(e){}}
+document.addEventListener('pointerdown',unlock,{once:true});
+autoEl.addEventListener('change',()=>{store.set('auto',autoEl.checked);unlock();tick()});
+leadEl.addEventListener('change',()=>store.set('lead',+leadEl.value));
+function openZoom(l){const a=document.createElement('a');a.href=joinUrl(l.t);a.target='_blank';a.rel='noopener';document.body.appendChild(a);try{a.click()}catch(e){}a.remove()}
+$('test').addEventListener('click',()=>{unlock();const{cur,next}=findState(NOW());const l=cur||next;if(l){beep();openZoom(l)}});
+const realJoined=new Set(store.get('joined',[]));let joined=realJoined;
+function autoJoin(l){const key=l.st.toDateString()+'|'+l.di+'|'+l.si;if(joined.has(key))return;joined.add(key);if(joined===realJoined)store.set('joined',[...joined].slice(-60));if(!sameRoomBefore(l)&&l.t.id){beep();openZoom(l)}}
+
+/* ---------- kid view ---------- */
+const two=n=>String(n).padStart(2,'0');
+function inWords(ms){
+ const s=Math.max(0,Math.ceil(ms/1000));
+ if(s<60)return s+' сек';
+ const m=Math.floor(s/60),x=s%60;
+ if(m<60)return m+' мин '+two(x)+' сек';
+ const h=Math.floor(m/60),r=m%60;return h+(h===1?' час':' часа')+(r?' и '+r+' мин':'');
+}
+let kidLesson=null;
+function kidShow(l){if(kidLesson===l)return;kidLesson=l;
+ $('kIcon').innerHTML=svg(l?l.ic:'moon');
+ $('kGo').href=l?joinUrl(l.t):'#';}
+function tick(){
+ const now=NOW(),{cur,next}=findState(now);
+ $('simBar').hidden=!simOff;if(simOff)$('simTxt').textContent=now.toLocaleDateString('bg-BG',{weekday:'long'})+' '+two(now.getHours())+':'+two(now.getMinutes())+':'+two(now.getSeconds());
+ $('clock').textContent=two(now.getHours())+':'+two(now.getMinutes())+':'+two(now.getSeconds());
+ const lead=+leadEl.value*60000,SOON=5*60000;
+ let l,lbl,when,live=false;
+ if(cur){l=cur;lbl='Сега имаш час';when='Остават '+inWords(cur.en-now);live=true}
+ else if(next&&next.st.toDateString()===now.toDateString()){
+  l=next;live=next.st-now<=SOON;
+  lbl=live?'Часът започва скоро!':'Следващият час';
+  when='След '+inWords(next.st-now);
+ } else if(next){
+  l=next;lbl=dayIdx(now)<0?'Днес няма училище':'Днес нямаш повече часове';
+  const tm=new Date(now);tm.setDate(tm.getDate()+1);
+  const day=next.st.toDateString()===tm.toDateString()?'Утре':DAYS_IN[next.di][0].toUpperCase()+DAYS_IN[next.di].slice(1);
+  when=day+' в '+next.slot.a.replace(/^0/,'');
+ }
+ const ln=l||null;kidShow(ln);
+ $('kid').style.setProperty('--tc',ln&&(live||cur)?`var(${ln.t.v})`:'var(--off)');
+ $('kLbl').textContent=lbl||'';
+ $('kSub').textContent=ln?ln.sub.replace(/ \(.*\)$/,''):'';
+ $('kTeach').textContent=ln?ln.t.s:'';
+ $('kWhen').textContent=when||'';
+ const noId=live&&ln&&!ln.t.id;
+ $('kGo').hidden=!live||noId;$('kGo').classList.toggle('pulse',live&&!cur);
+ $('kWait').hidden=live&&!noId;$('kWait').textContent=noId?'Няма Zoom номер. Повикай мама или татко.':next&&next.st.toDateString()===now.toDateString()?'Почивка':'Почивай си';
+ {const miss=deg==='v'&&(!T.d.id||!T.d.pw),key=autoEl.checked+'|'+deg+'|'+miss;
+  if(kAutoKey!==key){kAutoKey=key;
+   $('kAuto').innerHTML=`<span class="chip"><i class="${autoEl.checked?'':'off'}"></i>Автоматично влизане: ${autoEl.checked?'включено':'изключено'}</span>`+
+    `<span class="chip"${miss?' title="Липсват Zoom ID или парола на Васи"':''}><i class="${miss?'red':''}"></i>Немски: ${deg==='v'?'Васи':'Наташа'}</span>`}}
+ if(autoEl.checked){
+  if(next&&next.st-now<=lead)autoJoin(next);
+  if(cur&&now-cur.st<120000)autoJoin(cur);
+ }
+ {const di=dayIdx(now),m=now.getHours()*60+now.getMinutes();
+  document.querySelectorAll('.c[data-k]').forEach(c=>{const[d,si]=c.dataset.k.split('-').map(Number),l=getL(d,si);
+   c.classList.toggle('past',di>=0&&(d<di||(d===di&&l.b<=m)))});}
+ document.querySelectorAll('.c.on').forEach(c=>c.classList.remove('on'));
+ if(cur)document.querySelectorAll(`.c[data-k="${cur.di}-${cur.si}"]`).forEach(c=>c.classList.add('on'));
+ placeNow(now);
+}
+function simSet(day,hm){
+ const t=new Date();t.setHours(0,0,0,0);const w=(t.getDay()+6)%7;t.setDate(t.getDate()-w+day);
+ const[h,m]=hm.split(':');t.setHours(+h,+m,0,0);simOff=t-Date.now();joined=new Set();kidLesson=null;
+ mobDay=Math.min(4,day);renderMob();location.hash='';route();tick()}
+$('simOn').addEventListener('click',()=>{unlock();simSet(+$('simDay').value,$('simTime').value||'08:00')});
+document.querySelectorAll('[data-sim]').forEach(b=>b.addEventListener('click',()=>{unlock();
+ const day=Math.min(4,+$('simDay').value),ls=L.filter(l=>l.di===day).sort((p,q)=>p.a-q.a);
+ const tm=$('simTime').value||'08:00',[h,m]=tm.split(':'),base=+h*60+ +m;
+ const l=ls.find(x=>x.a>=base)||ls[0],off=+b.dataset.sim,t=l.a+(off<0?off:off);
+ $('simDay').value=String(day);simSet(day,two(Math.floor(t/60))+':'+two(t%60))}));
+function simStop(){simOff=0;joined=realJoined;kidLesson=null;mobDay=Math.max(0,dayIdx(NOW()));renderMob();tick()}
+$('simOff').addEventListener('click',simStop);$('simOff2').addEventListener('click',simStop);
+function ptab(k){document.querySelectorAll('#ptabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pt===k)));document.querySelectorAll('.pt').forEach(p=>p.hidden=p.dataset.pane!==k)}
+$('ptabs').addEventListener('click',e=>{const b=e.target.closest('button[data-pt]');if(b)ptab(b.dataset.pt)});
+applyDe();renderTeach();renderMob();links();route();tick();
+setInterval(tick,1000);
+document.addEventListener('visibilitychange',tick);
+}
+</script>
+</body>
+</html>
