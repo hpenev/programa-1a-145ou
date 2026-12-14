@@ -108,7 +108,10 @@ select,.box input[type=text]{font:inherit;font-size:16px;font-weight:700;border-
 .c .t{color:var(--t);font-weight:800;font-size:14px}
 .c .ids{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums;text-align:right}
 .c a.btn{min-height:40px;padding:0 16px}
-.brk{font-size:13px;color:var(--mut);padding:2px 14px;border-left:6px solid transparent}
+.brk{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 16px;align-items:center;padding:7px 14px;border-radius:12px;border:2px dashed var(--line);border-left:6px solid var(--line);background:color-mix(in srgb,var(--card) 55%,transparent);color:var(--mut)}
+.brk .tm{font-weight:800;font-size:14px;color:var(--ink,#222)}.brk .tm small{display:block;color:var(--mut);font-weight:700;font-size:13px}.brk .bn{font-weight:800;font-size:15px}
+.brk.on{outline:3px solid var(--acc);border-style:solid;color:var(--ink,#222)}.brk.past{opacity:.5}
+@media(max-width:600px){.brk{grid-template-columns:1fr auto}}
 @media(max-width:600px){.c{grid-template-columns:minmax(0,1fr) auto}.c .tm{grid-column:1/-1}.c .ids{text-align:left}}
 .teach{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
 .tc .kv b{white-space:nowrap;margin-right:auto;font-size:19px}.tc .kv span{white-space:nowrap;min-width:62px}
@@ -316,10 +319,12 @@ function cell(l,s){
  return `<div class="c" style="--t:var(${l.t.v})" data-k="${l.di}-${l.si}" data-a="${s.a}" data-b="${s.b}">${tm}<div><h3>${esc(l.sub)}</h3><div class="t">${esc(l.t.s)}</div></div><div class="ids">ID ${l.t.id?fmtId(l.t.id):'— (липсва)'}<br>Парола ${esc(l.t.pw)}</div><a class="btn go" data-join="${l.tk}" href="#">Влез</a></div>`}
 let simOff=0;const NOW=()=>new Date(Date.now()+simOff);
 let mobDay=Math.max(0,dayIdx(NOW()));
+function brkRow(s){const n=s.br.replace(/\s*\d+\s*мин$/,''),d=mins(s.b)-mins(s.a),dur=d>=60?Math.floor(d/60)+' ч'+(d%60?' '+d%60+' мин':''):d+' мин';
+ return `<div class="brk" data-a="${s.a}" data-b="${s.b}"><div class="tm">${esc(n[0].toUpperCase()+n.slice(1))}<small>${s.a}–${s.b}</small></div><div class="bn">☕ ${dur}</div></div>`}
 function renderMob(){
  const td=dayIdx(NOW());
  $('tabs').innerHTML=DAYS.map((d,i)=>`<button type="button" role="tab" aria-selected="${i===mobDay}" data-d="${i}">${d}${i===td?'<small>днес</small>':''}</button>`).join('');
- $('mob').innerHTML=S.map((s,si)=>s.br?`<div class="brk" data-a="${s.a}" data-b="${s.b}">${s.a}–${s.b} · ${esc(s.br)}</div>`:cell(getL(mobDay,si),s)).join('')+'<div class="rail" id="nowLine" hidden><i></i><b></b></div>';
+ $('mob').innerHTML=S.map((s,si)=>s.br?brkRow(s):cell(getL(mobDay,si),s)).join('')+'<div class="rail" id="nowLine" hidden><i></i><b></b></div>';
  links();placeNow(NOW());
 }
 /* red "now" line over today's list + day progress bar */
@@ -425,6 +430,8 @@ function tick(){
  {const di=dayIdx(now),m=now.getHours()*60+now.getMinutes();
   document.querySelectorAll('.c[data-k]').forEach(c=>{const[d,si]=c.dataset.k.split('-').map(Number),l=getL(d,si);
    c.classList.toggle('past',di>=0&&(d<di||(d===di&&l.b<=m)))});}
+ {const di=dayIdx(now),m=now.getHours()*60+now.getMinutes()+now.getSeconds()/60,today=mobDay===di;
+  document.querySelectorAll('.brk').forEach(b=>{const a=mins(b.dataset.a),e=mins(b.dataset.b);b.classList.toggle('on',today&&a<=m&&m<e);b.classList.toggle('past',di>=0&&(mobDay<di||(today&&e<=m)))})}
  document.querySelectorAll('.c.on').forEach(c=>c.classList.remove('on'));
  if(cur)document.querySelectorAll(`.c[data-k="${cur.di}-${cur.si}"]`).forEach(c=>c.classList.add('on'));
  placeNow(now);
