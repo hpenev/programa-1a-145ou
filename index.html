@@ -60,6 +60,9 @@ header.hd a{background:#fff;color:var(--z)}
 #par main{padding:20px 0 40px}
 .pTop{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 6px 12px -8px rgba(0,0,0,.25)}
 .pTop .ptabs{padding-bottom:12px}
+.dayHead{position:sticky;top:var(--hdH,120px);z-index:4;background:var(--bg);padding-top:10px;margin-top:-10px}
+.dayHead .tabs{margin-bottom:0;padding-bottom:12px}
+.dayHead+.day{margin-top:10px}
 @media(max-width:600px){header.hd{padding:10px 0}header.hd h1{font-size:19px}.pTop .ptabs{padding-top:10px;padding-bottom:10px}}
 .ptabs{display:flex;gap:8px;overflow-x:auto;padding-top:18px;padding-bottom:4px}
 .ptabs button{background:var(--card);color:var(--ink);flex:none;font-size:17px;min-height:48px;padding:0 20px}
@@ -142,8 +145,10 @@ select,.box input[type=text]{font:inherit;font-size:16px;font-weight:700;border-
  <main class="wrap">
   <div class="pt" data-pane="prog">
   <section>
-   <h2>Седмично разписание</h2>
-   <div class="tabs" id="tabs" role="tablist"></div>
+   <div class="dayHead" id="dayHead">
+    <h2>Седмично разписание</h2>
+    <div class="tabs" id="tabs" role="tablist"></div>
+   </div>
    <div class="day" id="mob" role="tabpanel"></div>
    <p class="hint" style="margin-top:10px">ИУЧ = избираеми учебни часове. Немският (11:45–12:55) и следобедните часове при Златанова са едни и същи всеки ден.</p>
   </section>
@@ -413,11 +418,12 @@ $('simOff').addEventListener('click',simStop);$('simOff2').addEventListener('cli
 function ptab(k){document.querySelectorAll('#ptabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pt===k)));document.querySelectorAll('.pt').forEach(p=>p.hidden=p.dataset.pane!==k)}
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('button[data-pt]');if(!b)return;ptab(b.dataset.pt);if(b.dataset.pt==='prog'){if(mobDay!==dayIdx(NOW())){mobDay=Math.max(0,dayIdx(NOW()));renderMob()}setTimeout(scrollToNow,30)}else window.scrollTo(0,0)});
 /* bring the current time on today's schedule into the middle of the screen */
+new ResizeObserver(()=>document.documentElement.style.setProperty('--hdH',document.querySelector('.pTop').offsetHeight+'px')).observe(document.querySelector('.pTop'));
 function scrollToNow(){
  if($('par').hidden||mobDay!==dayIdx(NOW()))return;
  placeNow(NOW());
  const dot=$('nowLine').querySelector('b'),y=$('mob').getBoundingClientRect().top+scrollY+parseFloat(dot.style.top||0);
- const head=document.querySelector('.pTop').offsetHeight;
+ const head=document.querySelector('.pTop').offsetHeight+$('dayHead').offsetHeight;
  window.scrollTo({top:Math.max(0,y-head-(innerHeight-head)/2)});
 }
 applyDe();renderTeach();renderMob();links();route();tick();
