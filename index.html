@@ -23,9 +23,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
 
 /* ---------- kid view ---------- */
-#kid{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;background:var(--tc,var(--off));color:#fff;transition:background .3s}
+#kid{min-height:calc(100vh - var(--simH,0px));min-height:calc(100dvh - var(--simH,0px));display:grid;grid-template-rows:auto 1fr auto;background:var(--tc,var(--off));color:#fff;transition:background .3s}
 .kTop{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:14px clamp(16px,3vw,32px);font-weight:900;font-size:clamp(17px,2.4vw,22px)}
-.simBar{background:#14202e;color:#ffc93c;text-align:center;font-weight:900;padding:6px 12px;font-size:15px}
+.simBar{position:sticky;top:0;z-index:8;background:#14202e;color:#ffc93c;text-align:center;font-weight:900;padding:6px 12px;font-size:15px}
 .simBar button{background:#ffc93c;color:#1b1400;min-height:32px;padding:0 12px;margin-left:10px;font-size:14px}
 .hdR{display:flex;align-items:center;gap:12px;margin-left:auto}
 header.hd a{min-width:240px;margin-left:auto}
@@ -58,9 +58,9 @@ header.hd .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-
 header.hd h1{font-size:clamp(22px,3vw,30px);font-weight:900}
 header.hd a{background:#fff;color:var(--z)}
 #par main{padding:20px 0 40px}
-.pTop{position:sticky;top:0;z-index:5;background:var(--bg);box-shadow:0 6px 12px -8px rgba(0,0,0,.25)}
+.pTop{position:sticky;top:var(--simH,0px);z-index:5;background:var(--bg);box-shadow:0 6px 12px -8px rgba(0,0,0,.25)}
 .pTop .ptabs{padding-bottom:12px}
-.dayHead{position:sticky;top:var(--hdH,120px);z-index:4;background:var(--bg);padding-top:10px;margin-top:-10px}
+.dayHead{position:sticky;top:calc(var(--simH,0px) + var(--hdH,120px));z-index:4;background:var(--bg);padding-top:10px;margin-top:-10px}
 .dayHead .tabs{margin-bottom:0;padding-bottom:12px}
 .dayHead+.day{margin-top:10px}
 @media(max-width:600px){header.hd{padding:10px 0}header.hd h1{font-size:19px}.pTop .ptabs{padding-top:10px;padding-bottom:10px}}
@@ -120,8 +120,8 @@ select,.box input[type=text]{font:inherit;font-size:16px;font-weight:700;border-
 </head>
 <body>
 
-<section id="kid" aria-live="polite">
  <div class="simBar" id="simBar" hidden>Тестов режим: <span id="simTxt"></span><button type="button" id="simOff2">Спри теста</button></div>
+<section id="kid" aria-live="polite">
  <header class="hd"><div class="wrap"><h1>Програма на 1а клас, 145 ОУ</h1><span class="hdR"><span class="clock" id="clock">--:--:--</span><a class="btn" href="#roditeli">За родители</a></span></div></header>
  <div class="kMid">
   <div class="kLbl" id="kLbl"></div>
@@ -425,11 +425,12 @@ function ptab(k){document.querySelectorAll('#ptabs button').forEach(b=>b.setAttr
 $('ptabs').addEventListener('click',e=>{const b=e.target.closest('button[data-pt]');if(!b)return;ptab(b.dataset.pt);if(b.dataset.pt==='prog'){if(mobDay!==dayIdx(NOW())){mobDay=Math.max(0,dayIdx(NOW()));renderMob()}setTimeout(scrollToNow,30)}else window.scrollTo(0,0)});
 /* bring the current time on today's schedule into the middle of the screen */
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hdH',document.querySelector('.pTop').offsetHeight+'px')).observe(document.querySelector('.pTop'));
+new ResizeObserver(()=>document.documentElement.style.setProperty('--simH',$('simBar').offsetHeight+'px')).observe($('simBar'));
 function scrollToNow(){
  if($('par').hidden||mobDay!==dayIdx(NOW()))return;
  placeNow(NOW());
  const dot=$('nowLine').querySelector('b'),y=$('mob').getBoundingClientRect().top+scrollY+parseFloat(dot.style.top||0);
- const head=document.querySelector('.pTop').offsetHeight+$('dayHead').offsetHeight;
+ const head=document.querySelector('.pTop').offsetHeight+$('dayHead').offsetHeight+$('simBar').offsetHeight;
  window.scrollTo({top:Math.max(0,y-head-(innerHeight-head)/2)});
 }
 applyDe();renderTeach();renderMob();links();route();tick();
