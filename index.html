@@ -304,7 +304,8 @@ function sameRoomBefore(l){const prev=L.filter(x=>x.di===l.di&&x.b<=l.a).sort((p
 /* ---------- views ---------- */
 let kAutoKey='',wantTab=null,wantFocus=null;
 const SLUG={prog:'programa',teach:'uchiteli',auto:'nastroiki',test:'test'};
-function route(){const m=location.hash.match(/^#roditeli(?:\/([a-z]+))?$/),p=!!m;$('kid').hidden=p;$('par').hidden=!p;if(p){const t=wantTab||Object.keys(SLUG).find(k=>SLUG[k]===m[1])||'prog';setHash(t);wantTab=null;ptab(t);window.scrollTo(0,0);if(t==='prog')setTimeout(scrollToNow,60);const f=wantFocus;wantFocus=null;if(f)setTimeout(()=>{$(f).scrollIntoView({block:'center'});$(f).focus()},50)}}
+const DSLUG=['ponedelnik','vtornik','sryada','chetvartak','petak'];
+function route(){const m=location.hash.match(/^#roditeli(?:\/([a-z]+)(?:\/([a-z]+))?)?$/),p=!!m;$('kid').hidden=p;$('par').hidden=!p;if(p){const t=wantTab||Object.keys(SLUG).find(k=>SLUG[k]===m[1])||'prog';const di=DSLUG.indexOf(m[2]);if(t==='prog'&&di>=0&&di!==mobDay){mobDay=di;renderMob()}setHash(t);wantTab=null;ptab(t);window.scrollTo(0,0);if(t==='prog')setTimeout(scrollToNow,60);const f=wantFocus;wantFocus=null;if(f)setTimeout(()=>{$(f).scrollIntoView({block:'center'});$(f).focus()},50)}}
 
 addEventListener('hashchange',route);
 
@@ -335,7 +336,7 @@ function placeNow(now){
  line.querySelector('i').style.height=top+'px';line.querySelector('b').style.top=top+'px';
 }
 new ResizeObserver(()=>placeNow(NOW())).observe($('mob'));
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mobDay=+b.dataset.d;renderMob()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mobDay=+b.dataset.d;renderMob();setHash('prog')});
 function teachList(){const o=[];for(const k of Object.keys(T)){if(k==='d'){for(const g of ['n','v'])o.push(['de-'+g,{...DE[g],n:'Немски език – '+DE[g].s,v:T.d.v,note:'Всеки ден 11:45–12:55'+(deg===g?' · избрана група':'')}])}else o.push([k,T[k]])}return o}
 function joinT(k){return k.startsWith('de-')?DE[k.slice(3)]:T[k]}
 function renderTeach(){$('teach').innerHTML=teachList().map(([k,t])=>`<div class="tc" style="--t:var(${t.v})"><h3>${esc(t.n)}</h3><p>${esc(t.note)}</p>
@@ -438,11 +439,11 @@ document.querySelectorAll('[data-sim]').forEach(b=>b.addEventListener('click',()
  const tm=$('simTime').value||'08:00',[h,m]=tm.split(':'),base=+h*60+ +m;
  const l=ls.find(x=>x.a>=base)||ls[0],off=+b.dataset.sim,t=l.a+(off<0?off:off);
  $('simDay').value=String(day);simSet(day,two(Math.floor(t/60))+':'+two(t%60))}));
-function simStop(){simOff=0;joined=realJoined;kidLesson=null;mobDay=Math.max(0,dayIdx(NOW()));renderMob();tick()}
+function simStop(){simOff=0;joined=realJoined;kidLesson=null;mobDay=Math.max(0,dayIdx(NOW()));renderMob();if(location.hash.startsWith('#roditeli/programa'))setHash('prog');tick()}
 $('simOff').addEventListener('click',simStop);$('simOff2').addEventListener('click',simStop);
-function setHash(k){const h='#roditeli/'+SLUG[k];if(location.hash!==h)history.replaceState(null,'',h)}
+function setHash(k){const h='#roditeli/'+SLUG[k]+(k==='prog'?'/'+DSLUG[mobDay]:'');if(location.hash!==h)history.replaceState(null,'',h)}
 function ptab(k){document.querySelectorAll('#ptabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pt===k)));document.querySelectorAll('.pt').forEach(p=>p.hidden=p.dataset.pane!==k)}
-$('ptabs').addEventListener('click',e=>{const b=e.target.closest('button[data-pt]');if(!b)return;ptab(b.dataset.pt);setHash(b.dataset.pt);if(b.dataset.pt==='prog'){if(mobDay!==dayIdx(NOW())){mobDay=Math.max(0,dayIdx(NOW()));renderMob()}setTimeout(scrollToNow,30)}else window.scrollTo(0,0)});
+$('ptabs').addEventListener('click',e=>{const b=e.target.closest('button[data-pt]');if(!b)return;ptab(b.dataset.pt);if(b.dataset.pt==='prog'){if(mobDay!==dayIdx(NOW())){mobDay=Math.max(0,dayIdx(NOW()));renderMob()}setTimeout(scrollToNow,30)}else window.scrollTo(0,0);setHash(b.dataset.pt)});
 /* bring the current time on today's schedule into the middle of the screen */
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hdH',document.querySelector('.pTop').offsetHeight+'px')).observe(document.querySelector('.pTop'));
 new ResizeObserver(()=>document.documentElement.style.setProperty('--simH',$('simBar').offsetHeight+'px')).observe($('simBar'));
