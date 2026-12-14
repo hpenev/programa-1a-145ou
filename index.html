@@ -46,7 +46,11 @@ a.bigGo{font-size:clamp(34px,6vw,60px);font-weight:900;min-height:clamp(96px,14v
 .bigWait{font-size:clamp(22px,3.6vw,34px);font-weight:900;min-height:96px;width:min(560px,92vw);border-radius:32px;background:rgba(255,255,255,.2);display:grid;place-items:center;padding:12px}
 .kBot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px clamp(16px,3vw,32px) 60px;font-size:15px;font-weight:800}
 .kBot a{color:#fff;opacity:.85}
-.kAuto{display:grid;grid-auto-rows:1fr;gap:8px}
+.kBot{padding:6px clamp(12px,3vw,32px) 12px!important}.kAuto{gap:5px}.kAuto .chip{min-height:34px;font-size:14px;padding:4px 14px}
+@media(max-width:600px){.kBot{padding:4px 12px 12px!important;justify-content:center!important}.kAuto{gap:4px}.kAuto .chip{min-height:30px;font-size:13px;padding:3px 12px}}
+.kAuto{display:grid;grid-auto-rows:1fr;gap:8px;transition:opacity .4s}
+.kAuto.gone{opacity:0;pointer-events:none}
+.kHi{font-size:clamp(20px,3vw,28px);font-weight:900;opacity:.95}
 .kBot{align-items:flex-end;justify-content:flex-end}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;background:rgba(0,0,0,.2);border-radius:999px;padding:6px 14px;font-weight:800}
 .chip i{width:10px;height:10px;border-radius:50%;background:#7ee08a;flex:none}
@@ -127,6 +131,7 @@ select,.box input[type=text]{font:inherit;font-size:16px;font-weight:700;border-
 <section id="kid" aria-live="polite">
  <header class="hd"><div class="wrap"><h1><span class="tl">Програма на </span>1а клас, 145 ОУ</h1><span class="hdR"><span class="clock" id="clock">--:--:--</span><a class="btn" href="#roditeli">За родители</a></span></div></header>
  <div class="kMid">
+  <div class="kHi" id="kHi" hidden></div>
   <div class="kLbl" id="kLbl"></div>
   <div class="kIcon" id="kIcon" aria-hidden="true"></div>
   <div><div class="kSub" id="kSub"></div><div class="kTeach" id="kTeach"></div></div>
@@ -299,7 +304,10 @@ function sameRoomBefore(l){const prev=L.filter(x=>x.di===l.di&&x.b<=l.a).sort((p
 
 /* ---------- views ---------- */
 let kAutoKey='',wantTab=null,wantFocus=null;
-function route(){const p=location.hash==='#roditeli';$('kid').hidden=p;$('par').hidden=!p;if(p){const t=wantTab||'prog';wantTab=null;ptab(t);window.scrollTo(0,0);if(t==='prog')setTimeout(scrollToNow,60);const f=wantFocus;wantFocus=null;if(f)setTimeout(()=>{$(f).scrollIntoView({block:'center'});$(f).focus()},50)}}
+let chipT=0;
+function showChips(){$('kAuto').classList.remove('gone');clearTimeout(chipT);chipT=setTimeout(()=>$('kAuto').classList.add('gone'),60000)}
+$('kid').addEventListener('pointerdown',showChips);
+function route(){const p=location.hash==='#roditeli';$('kid').hidden=p;$('par').hidden=!p;if(!p)showChips();if(p){const t=wantTab||'prog';wantTab=null;ptab(t);window.scrollTo(0,0);if(t==='prog')setTimeout(scrollToNow,60);const f=wantFocus;wantFocus=null;if(f)setTimeout(()=>{$(f).scrollIntoView({block:'center'});$(f).focus()},50)}}
 
 addEventListener('hashchange',route);
 
@@ -405,9 +413,10 @@ function tick(){
  const noId=live&&ln&&!ln.t.id;
  $('kGo').hidden=!live||noId;$('kGo').classList.toggle('pulse',live&&!cur);
  $('kWait').hidden=live&&!noId;$('kWait').textContent=noId?'Няма Zoom номер. Повикай мама или татко.':next&&next.st.toDateString()===now.toDateString()?'Почивка':'Почивай си';
- {const miss=deg==='v'&&(!T.d.id||!T.d.pw),key=autoEl.checked+'|'+deg+'|'+miss;
+ {const miss=deg==='v'&&(!T.d.id||!T.d.pw),nm=$('uname').value.trim(),key=autoEl.checked+'|'+deg+'|'+miss+'|'+nm;
   if(kAutoKey!==key){kAutoKey=key;
-   $('kAuto').innerHTML=`<span class="chip"><i class="${autoEl.checked?'':'off'}"></i>Автоматично влизане: ${autoEl.checked?'включено':'изключено'}</span>`+
+   $('kHi').hidden=!nm;$('kHi').textContent=nm?'Здравей, '+nm.split(/\s+/)[0]+'!':'';
+   $('kAuto').innerHTML=`<span class="chip"><i class="${nm?'':'red'}"></i>Име: ${nm?esc(nm):'не е въведено'}</span>`+`<span class="chip"><i class="${autoEl.checked?'':'off'}"></i>Автоматично влизане: ${autoEl.checked?'включено':'изключено'}</span>`+
     `<span class="chip"${miss?' title="Липсват Zoom ID или парола на Васи"':''}><i class="${miss?'red':''}"></i>Немски: ${deg==='v'?'Васи':'Наташа'}</span>`}}
  if(autoEl.checked){
   if(next&&next.st-now<=lead)autoJoin(next);
