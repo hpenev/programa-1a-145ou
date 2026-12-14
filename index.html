@@ -25,6 +25,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 /* ---------- kid view ---------- */
 #kid{min-height:calc(100vh - var(--simH,0px));min-height:calc(100dvh - var(--simH,0px));display:grid;grid-template-rows:auto 1fr auto;background:var(--tc,var(--off));color:#fff;transition:background .3s}
 .kTop{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:14px clamp(16px,3vw,32px);font-weight:900;font-size:clamp(17px,2.4vw,22px)}
+.perm{background:#eef4ff;border:2px solid #b9cdf5;border-radius:12px;padding:12px 14px;margin-bottom:12px}.perm p{margin:6px 0 10px;font-size:.95em;line-height:1.4}.permOk{color:#1a8a3a;font-weight:800}
 .simBar{position:sticky;top:0;z-index:8;background:#14202e;color:#ffc93c;text-align:center;font-weight:900;padding:6px 12px;font-size:15px}
 .simBar button{background:#ffc93c;color:#1b1400;min-height:32px;padding:0 12px;margin-left:10px;font-size:14px}
 .hdR{display:flex;align-items:center;gap:12px;margin-left:auto}
@@ -133,7 +134,7 @@ select,.box input[type=text]{font:inherit;font-size:16px;font-weight:700;border-
   <div class="kIcon" id="kIcon" aria-hidden="true"></div>
   <div><div class="kSub" id="kSub"></div><div class="kTeach" id="kTeach"></div></div>
   <div class="kWhen" id="kWhen"></div>
-  <a class="btn bigGo" id="kGo" href="#" target="_blank" rel="noopener">ВЛЕЗ</a>
+  <a class="btn bigGo" id="kGo" href="#">ВЛЕЗ</a>
   <div class="bigWait" id="kWait"></div>
  </div>
  <div class="kBot"><span class="kAuto" id="kAuto"></span></div>
@@ -194,6 +195,7 @@ select,.box input[type=text]{font:inherit;font-size:16px;font-weight:700;border-
     <label class="sw"><input type="checkbox" id="autoOn"> Влизай сам в часа</label>
     <div class="row"><span>Отвори срещата</span>
      <select id="lead"><option value="0">точно в началото</option><option value="1">1 мин преди</option><option value="2">2 мин преди</option><option value="5">5 мин преди</option></select></div>
+    <div class="perm" id="perm"><b>Еднократна подготовка</b><p>Натиснете бутона. Браузърът ще попита дали да отвори Zoom. <b>Сложете отметка на „Винаги разрешавай“</b> (Always allow) и натиснете „Отвори“. След това Zoom ще се отваря сам, без въпроси.</p><div class="row"><button type="button" class="go" id="permBtn">Разреши отварянето на Zoom</button><span class="permOk" id="permOk" hidden>✓ Направено</span></div></div>
     <div class="row"><button type="button" class="go" id="test">Пробвай влизане сега</button></div>
     <p class="hint">Бутонът „ВЛЕЗ“ отваря приложението Zoom с вече попълнени номер на срещата, парола и име, затова Zoom не пита за парола. Трябва приложението Zoom да е инсталирано. Автоматичното влизане работи, докато тази страница е отворена. Ако браузърът го спре, на екрана на детето светва големият бутон „ВЛЕЗ“.</p>
    </div>
@@ -309,7 +311,7 @@ addEventListener('hashchange',route);
 function cell(l,s){
  const tm=`<div class="tm">${esc(s.n)}<small>${s.a}–${s.b}</small></div>`;
  if(!l)return `<div class="c empty" data-a="${s.a}" data-b="${s.b}">${tm}<div>няма час</div></div>`;
- return `<div class="c" style="--t:var(${l.t.v})" data-k="${l.di}-${l.si}" data-a="${s.a}" data-b="${s.b}">${tm}<div><h3>${esc(l.sub)}</h3><div class="t">${esc(l.t.s)}</div></div><div class="ids">ID ${l.t.id?fmtId(l.t.id):'— (липсва)'}<br>Парола ${esc(l.t.pw)}</div><a class="btn go" data-join="${l.tk}" href="#" target="_blank" rel="noopener">Влез</a></div>`}
+ return `<div class="c" style="--t:var(${l.t.v})" data-k="${l.di}-${l.si}" data-a="${s.a}" data-b="${s.b}">${tm}<div><h3>${esc(l.sub)}</h3><div class="t">${esc(l.t.s)}</div></div><div class="ids">ID ${l.t.id?fmtId(l.t.id):'— (липсва)'}<br>Парола ${esc(l.t.pw)}</div><a class="btn go" data-join="${l.tk}" href="#">Влез</a></div>`}
 let simOff=0;const NOW=()=>new Date(Date.now()+simOff);
 let mobDay=Math.max(0,dayIdx(NOW()));
 function renderMob(){
@@ -338,7 +340,7 @@ function joinT(k){return k.startsWith('de-')?DE[k.slice(3)]:T[k]}
 function renderTeach(){$('teach').innerHTML=teachList().map(([k,t])=>`<div class="tc" style="--t:var(${t.v})"><h3>${esc(t.n)}</h3><p>${esc(t.note)}</p>
 <div class="kv"><span>Zoom ID</span><b>${t.id?fmtId(t.id):'—'}</b><button type="button" data-c="${t.id}">Копирай</button></div>
 <div class="kv"><span>Парола</span><b>${esc(t.pw)}</b><button type="button" data-c="${esc(t.pw)}">Копирай</button></div>
-<a class="btn go" data-join="${k}" href="#" target="_blank" rel="noopener">Влез в Zoom</a></div>`).join('')}
+<a class="btn go" data-join="${k}" href="#">Влез в Zoom</a></div>`).join('')}
 const DE={n:{s:'Наташа',n:'Немски език – Наташа',id:'3162303465',pw:'567642'},v:{s:'Васи',n:'Немски език – Васи',id:'92365548528',pw:'4qNMRc'}};
 let deg=store.get('deg','n');
 let sz=String(store.get('size','0.9'));
@@ -363,7 +365,9 @@ function beep(){if(!actx)return;try{[0,.35,.7].forEach(o=>{const g=actx.createGa
 document.addEventListener('pointerdown',unlock,{once:true});
 autoEl.addEventListener('change',()=>{store.set('auto',autoEl.checked);unlock();tick()});
 leadEl.addEventListener('change',()=>store.set('lead',+leadEl.value));
-function openZoom(l){const a=document.createElement('a');a.href=joinUrl(l.t);a.target='_blank';a.rel='noopener';document.body.appendChild(a);try{a.click()}catch(e){}a.remove()}
+function openZoom(l){const u=joinUrl(l.t);if(u&&u!=='#')location.href=u}
+$('permBtn').addEventListener('click',()=>{unlock();store.set('perm',1);$('permOk').hidden=false;location.href=(MOB?'zoomus':'zoommtg')+'://zoom.us/'});
+if(store.get('perm',0))$('permOk').hidden=false;
 $('test').addEventListener('click',()=>{unlock();const{cur,next}=findState(NOW());const l=cur||next;if(l){beep();openZoom(l)}});
 const realJoined=new Set(store.get('joined',[]));let joined=realJoined;
 function autoJoin(l){const key=l.st.toDateString()+'|'+l.di+'|'+l.si;if(joined.has(key))return;joined.add(key);if(joined===realJoined)store.set('joined',[...joined].slice(-60));if(!sameRoomBefore(l)&&l.t.id){beep();openZoom(l)}}
