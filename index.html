@@ -29,7 +29,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 .simBar button{background:#ffc93c;color:#1b1400;min-height:32px;padding:0 12px;margin-left:10px;font-size:14px}
 .hdR{display:flex;align-items:center;gap:12px;margin-left:auto}
 header.hd a{min-width:240px;margin-left:auto}
-@media(max-width:600px){header.hd a{min-width:230px;padding:0 12px}.hd .clock{font-size:16px;padding:4px 10px}}
+.ts{display:none}
+@media(max-width:600px){.tl{display:none}.ts{display:inline}header.hd .wrap{flex-wrap:nowrap!important;gap:8px}header.hd h1{white-space:nowrap;font-size:17px!important;min-width:0;overflow:hidden;text-overflow:ellipsis}.hdR{flex:none}header.hd{zoom:var(--szm,.9)!important}.hdR{gap:8px}header.hd a{min-width:118px;padding:0 10px;font-size:15px}.hd .clock{font-size:15px;padding:4px 8px}}
 .hd .clock{font-size:clamp(17px,2.4vw,22px);font-weight:900;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.18);border-radius:999px;padding:4px 14px}
 .kMid{display:grid;place-items:center;text-align:center;padding:8px 16px 16px;gap:clamp(10px,2vh,20px);align-content:center}
 .kLbl{font-size:clamp(22px,3.6vw,34px);font-weight:900;line-height:1.15}
@@ -57,7 +58,7 @@ header.hd{background:var(--z);color:#fff;padding:18px 0}
 header.hd .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 header.hd h1{font-size:clamp(22px,3vw,30px);font-weight:900}
 header.hd a{background:#fff;color:var(--z)}
-#par main{padding:20px 0 40px}
+#par main{padding-top:20px;padding-bottom:40px}
 .pTop{position:sticky;top:var(--simH,0px);z-index:5;background:var(--bg);box-shadow:0 6px 12px -8px rgba(0,0,0,.25)}
 .pTop .ptabs{padding-bottom:12px}
 #par .ptabs,#par main,header.hd{zoom:var(--sz,1)}
@@ -123,7 +124,7 @@ select,.box input[type=text]{font:inherit;font-size:16px;font-weight:700;border-
 
  <div class="simBar" id="simBar" hidden>Тестов режим: <span id="simTxt"></span><button type="button" id="simOff2">Спри теста</button></div>
 <section id="kid" aria-live="polite">
- <header class="hd"><div class="wrap"><h1>Програма на 1а клас, 145 ОУ</h1><span class="hdR"><span class="clock" id="clock">--:--:--</span><a class="btn" href="#roditeli">За родители</a></span></div></header>
+ <header class="hd"><div class="wrap"><h1><span class="tl">Програма на </span>1а клас, 145 ОУ</h1><span class="hdR"><span class="clock" id="clock">--:--:--</span><a class="btn" href="#roditeli">За родители</a></span></div></header>
  <div class="kMid">
   <div class="kLbl" id="kLbl"></div>
   <div class="kIcon" id="kIcon" aria-hidden="true"></div>
@@ -137,7 +138,7 @@ select,.box input[type=text]{font:inherit;font-size:16px;font-weight:700;border-
 
 <section id="par" hidden>
  <div class="pTop">
- <header class="hd"><div class="wrap"><h1>Програма на 1а клас, 145 ОУ</h1><span class="hdR"><span class="clock">--:--:--</span><a class="btn" href="#">Към екрана на детето</a></span></div></header>
+ <header class="hd"><div class="wrap"><h1><span class="tl">Програма на </span>1а клас, 145 ОУ</h1><span class="hdR"><span class="clock">--:--:--</span><a class="btn" href="#"><span class="tl">Към екрана на детето</span><span class="ts">Към детето</span></a></span></div></header>
  <nav class="wrap ptabs" id="ptabs" role="tablist" aria-label="Раздели">
   <button type="button" role="tab" data-pt="prog" aria-selected="true">Програма</button>
   <button type="button" role="tab" data-pt="teach" aria-selected="false">Учители</button>
@@ -338,7 +339,7 @@ function renderTeach(){$('teach').innerHTML=teachList().map(([k,t])=>`<div class
 const DE={n:{s:'Наташа',n:'Немски език – Наташа',id:'3162303465',pw:'567642'},v:{s:'Васи',n:'Немски език – Васи',id:'92365548528',pw:'4qNMRc'}};
 let deg=store.get('deg','n');
 let sz=String(store.get('size','0.9'));
-function applySize(){document.documentElement.style.setProperty('--sz',sz);$('size').value=sz}
+function applySize(){document.documentElement.style.setProperty('--sz',sz);document.documentElement.style.setProperty('--szm',String(Math.min(+sz,.9)));$('size').value=sz}
 function applyDe(){
  Object.assign(T.d,DE[deg]||DE.n);
  document.querySelectorAll('input[name=deg]').forEach(i=>i.checked=i.value===deg);
