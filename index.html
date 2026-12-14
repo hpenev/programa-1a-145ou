@@ -132,7 +132,7 @@ select,.box input[type=text]{font:inherit;font-size:16px;font-weight:700;border-
 
 <section id="par" hidden>
  <div class="pTop">
- <header class="hd"><div class="wrap"><h1>Програма на 1а клас, 145 ОУ</h1><a class="btn" href="#">Към екрана на детето</a></div></header>
+ <header class="hd"><div class="wrap"><h1>Програма на 1а клас, 145 ОУ</h1><span class="hdR"><span class="clock">--:--:--</span><a class="btn" href="#">Към екрана на детето</a></span></div></header>
  <nav class="wrap ptabs" id="ptabs" role="tablist" aria-label="Раздели">
   <button type="button" role="tab" data-pt="prog" aria-selected="true">Програма</button>
   <button type="button" role="tab" data-pt="auto" aria-selected="false">Настройки</button>
@@ -360,7 +360,7 @@ function kidShow(l){if(kidLesson===l)return;kidLesson=l;
 function tick(){
  const now=NOW(),{cur,next}=findState(now);
  $('simBar').hidden=!simOff;if(simOff)$('simTxt').textContent=now.toLocaleDateString('bg-BG',{weekday:'long'})+' '+two(now.getHours())+':'+two(now.getMinutes())+':'+two(now.getSeconds());
- $('clock').textContent=two(now.getHours())+':'+two(now.getMinutes())+':'+two(now.getSeconds());
+ {const c=two(now.getHours())+':'+two(now.getMinutes())+':'+two(now.getSeconds());document.querySelectorAll('.clock').forEach(e=>e.textContent=c)}
  const lead=+leadEl.value*60000,SOON=5*60000;
  let l,lbl,when,live=false;
  if(cur){l=cur;lbl='Сега имаш час';when='Остават '+inWords(cur.en-now);live=true}
