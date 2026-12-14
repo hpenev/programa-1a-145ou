@@ -60,7 +60,8 @@ header.hd a{background:#fff;color:var(--z)}
 #par main{padding:20px 0 40px}
 .pTop{position:sticky;top:var(--simH,0px);z-index:5;background:var(--bg);box-shadow:0 6px 12px -8px rgba(0,0,0,.25)}
 .pTop .ptabs{padding-bottom:12px}
-.dayHead{position:sticky;top:calc(var(--simH,0px) + var(--hdH,120px));z-index:4;background:var(--bg);padding-top:10px;margin-top:-10px}
+#par .ptabs,#par main{zoom:var(--sz,1)}
+.dayHead{position:sticky;top:calc((var(--simH,0px) + var(--hdH,120px)) / var(--sz,1));z-index:4;background:var(--bg);padding-top:10px;margin-top:-10px}
 .dayHead .tabs{margin-bottom:0;padding-bottom:12px}
 .dayHead+.day{margin-top:10px}
 @media(max-width:600px){header.hd{padding:10px 0}header.hd h1{font-size:19px}.pTop .ptabs{padding-top:10px;padding-bottom:10px}}
@@ -169,6 +170,14 @@ select,.box input[type=text]{font:inherit;font-size:16px;font-weight:700;border-
    </div>
   </section>
   <section>
+   <h2>Размер на елементите</h2>
+   <div class="box">
+    <div class="row"><label for="size"><b>Размер</b></label>
+     <select id="size"><option value="0.8">Много малък</option><option value="0.9">Малък</option><option value="1">Нормален</option><option value="1.15">Голям</option></select></div>
+    <p class="hint">Важи за табовете, бутоните и разписанието в раздела „За родители“. Екранът на детето не се променя.</p>
+   </div>
+  </section>
+  <section>
    <h2>Група по немски език</h2>
    <div class="box">
     <label class="rad"><input type="radio" name="deg" value="n"> <span><b>Наташа</b><br><small>Zoom ID 316 230 3465 · Парола 567642</small></span></label>
@@ -244,13 +253,13 @@ const S=[
  {br:'почивка 15 мин',a:'11:30',b:'11:45'},
  {n:'Немски',a:'11:45',b:'12:55',d:all(['Немски език','d','talk'])},
  {br:'обедна почивка',a:'12:55',b:'14:10'},
- {n:'ЦДО 3',a:'14:10',b:'14:30',d:all(['Самоподготовка','z','pencil'])},
+ {n:'ЦДО 1',a:'14:10',b:'14:30',d:all(['Самоподготовка','z','pencil'])},
  {br:'почивка 10 мин',a:'14:30',b:'14:40'},
- {n:'ЦДО 4',a:'14:40',b:'15:00',d:all(['Самоподготовка','z','pencil'])},
+ {n:'ЦДО 2',a:'14:40',b:'15:00',d:all(['Самоподготовка','z','pencil'])},
  {br:'почивка 20 мин',a:'15:00',b:'15:20'},
- {n:'ЦДО 5',a:'15:20',b:'15:40',d:all(['Занимания по интереси','z','star'])},
+ {n:'ЦДО 3',a:'15:20',b:'15:40',d:all(['Занимания по интереси','z','star'])},
  {br:'почивка 20 мин',a:'15:40',b:'16:00'},
- {n:'ЦДО 6',a:'16:00',b:'16:20',d:all(['Занимания по интереси','z','star'])}];
+ {n:'ЦДО 4',a:'16:00',b:'16:20',d:all(['Занимания по интереси','z','star'])}];
 const DAYS=['Понеделник','Вторник','Сряда','Четвъртък','Петък'];
 const DAYS_IN=['в понеделник','във вторник','в сряда','в четвъртък','в петък'];
 const $=id=>document.getElementById(id);
@@ -328,11 +337,14 @@ function renderTeach(){$('teach').innerHTML=teachList().map(([k,t])=>`<div class
 <a class="btn go" data-join="${k}" href="#" target="_blank" rel="noopener">Влез в Zoom</a></div>`).join('')}
 const DE={n:{s:'Наташа',n:'Немски език – Наташа',id:'3162303465',pw:'567642'},v:{s:'Васи',n:'Немски език – Васи',id:'92365548528',pw:'4qNMRc'}};
 let deg=store.get('deg','n');
+let sz=String(store.get('size','0.9'));
+function applySize(){document.documentElement.style.setProperty('--sz',sz);$('size').value=sz}
 function applyDe(){
  Object.assign(T.d,DE[deg]||DE.n);
  document.querySelectorAll('input[name=deg]').forEach(i=>i.checked=i.value===deg);
 }
 function deChanged(){applyDe();renderMob();renderTeach();links();kidLesson=null;tick()}
+$('size').addEventListener('change',e=>{sz=e.target.value;store.set('size',sz);applySize()});
 document.querySelectorAll('input[name=deg]').forEach(i=>i.addEventListener('change',()=>{deg=i.value;store.set('deg',deg);deChanged()}));
 function links(){document.querySelectorAll('a[data-join]').forEach(a=>a.href=joinUrl(joinT(a.dataset.join)))}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c)copy(c.dataset.c)});
@@ -430,7 +442,7 @@ function scrollToNow(){
  const head=document.querySelector('.pTop').offsetHeight+$('dayHead').offsetHeight+$('simBar').offsetHeight;
  window.scrollTo({top:Math.max(0,y-head-(innerHeight-head)/2)});
 }
-applyDe();renderTeach();renderMob();links();route();tick();
+applySize();applyDe();renderTeach();renderMob();links();route();tick();
 setInterval(tick,1000);
 document.addEventListener('visibilitychange',tick);
 }
