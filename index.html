@@ -303,7 +303,8 @@ function sameRoomBefore(l){const prev=L.filter(x=>x.di===l.di&&x.b<=l.a).sort((p
 
 /* ---------- views ---------- */
 let kAutoKey='',wantTab=null,wantFocus=null;
-function route(){const p=location.hash==='#roditeli';$('kid').hidden=p;$('par').hidden=!p;if(p){const t=wantTab||'prog';wantTab=null;ptab(t);window.scrollTo(0,0);if(t==='prog')setTimeout(scrollToNow,60);const f=wantFocus;wantFocus=null;if(f)setTimeout(()=>{$(f).scrollIntoView({block:'center'});$(f).focus()},50)}}
+const SLUG={prog:'programa',teach:'uchiteli',auto:'nastroiki',test:'test'};
+function route(){const m=location.hash.match(/^#roditeli(?:\/([a-z]+))?$/),p=!!m;$('kid').hidden=p;$('par').hidden=!p;if(p){const t=wantTab||Object.keys(SLUG).find(k=>SLUG[k]===m[1])||'prog';setHash(t);wantTab=null;ptab(t);window.scrollTo(0,0);if(t==='prog')setTimeout(scrollToNow,60);const f=wantFocus;wantFocus=null;if(f)setTimeout(()=>{$(f).scrollIntoView({block:'center'});$(f).focus()},50)}}
 
 addEventListener('hashchange',route);
 
@@ -439,8 +440,9 @@ document.querySelectorAll('[data-sim]').forEach(b=>b.addEventListener('click',()
  $('simDay').value=String(day);simSet(day,two(Math.floor(t/60))+':'+two(t%60))}));
 function simStop(){simOff=0;joined=realJoined;kidLesson=null;mobDay=Math.max(0,dayIdx(NOW()));renderMob();tick()}
 $('simOff').addEventListener('click',simStop);$('simOff2').addEventListener('click',simStop);
+function setHash(k){const h='#roditeli/'+SLUG[k];if(location.hash!==h)history.replaceState(null,'',h)}
 function ptab(k){document.querySelectorAll('#ptabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.pt===k)));document.querySelectorAll('.pt').forEach(p=>p.hidden=p.dataset.pane!==k)}
-$('ptabs').addEventListener('click',e=>{const b=e.target.closest('button[data-pt]');if(!b)return;ptab(b.dataset.pt);if(b.dataset.pt==='prog'){if(mobDay!==dayIdx(NOW())){mobDay=Math.max(0,dayIdx(NOW()));renderMob()}setTimeout(scrollToNow,30)}else window.scrollTo(0,0)});
+$('ptabs').addEventListener('click',e=>{const b=e.target.closest('button[data-pt]');if(!b)return;ptab(b.dataset.pt);setHash(b.dataset.pt);if(b.dataset.pt==='prog'){if(mobDay!==dayIdx(NOW())){mobDay=Math.max(0,dayIdx(NOW()));renderMob()}setTimeout(scrollToNow,30)}else window.scrollTo(0,0)});
 /* bring the current time on today's schedule into the middle of the screen */
 new ResizeObserver(()=>document.documentElement.style.setProperty('--hdH',document.querySelector('.pTop').offsetHeight+'px')).observe(document.querySelector('.pTop'));
 new ResizeObserver(()=>document.documentElement.style.setProperty('--simH',$('simBar').offsetHeight+'px')).observe($('simBar'));
